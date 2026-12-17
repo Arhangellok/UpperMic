@@ -5,11 +5,15 @@
 static NSString * const kUMDomain = @"com.arhangellok.uppermic";
 static BOOL gUMApplying = NO;
 
-static BOOL UMEnabled(void) {
-    CFPropertyListRef value = CFPreferencesCopyAppValue(CFSTR("Enabled"), (__bridge CFStringRef)kUMDomain);
-    BOOL enabled = value ? CFBooleanGetValue((CFBooleanRef)value) : YES;
+static BOOL UMPreference(NSString *key, BOOL fallback) {
+    CFPropertyListRef value = CFPreferencesCopyAppValue((__bridge CFStringRef)key, (__bridge CFStringRef)kUMDomain);
+    BOOL result = value ? CFBooleanGetValue((CFBooleanRef)value) : fallback;
     if (value) CFRelease(value);
-    return enabled;
+    return result;
+}
+
+static BOOL UMEnabled(void) {
+    return UMPreference(@"Enabled", YES);
 }
 
 static NSString *UMPreferredMode(void) {
@@ -35,15 +39,14 @@ static void UMApplyPreferredMic(NSString *reason) {
     }
 
     if (!builtIn) {
-        NSLog(@"[UpperMic] %@: built-in microphone input not available", reason);
+        NSLog(@"[UpperMic] %@: built-in microphone input not available; category=%@ mode=%@", reason, session.category, session.mode);
         gUMApplying = NO;
         return;
     }
 
-    // The top microphone must be exposed by iOS as an Upper data source.
     AVAudioSessionDataSourceDescription *upper = nil;
     for (AVAudioSessionDataSourceDescription *source in builtIn.dataSources) {
-        NSLog(@"[UpperMic] source name=%@ location=%@ orientation=%@",
+        NSLog(@"[UpperMic] candidate source name=%@ location=%@ orientation=%@",
               source.dataSourceName, source.location, source.orientation);
         if ([source.location isEqualToString:AVAudioSessionLocationUpper] ||
             [source.dataSourceName localizedCaseInsensitiveContainsString:@"upper"] ||
@@ -54,12 +57,13 @@ static void UMApplyPreferredMic(NSString *reason) {
     }
 
     if (!upper) {
-        NSLog(@"[UpperMic] %@: iOS did not expose a source identified as Upper/Top; leaving route unchanged", reason);
+        NSLog(@"[UpperMic] %@: no source identified as Upper/Top; leaving route unchanged", reason);
         gUMApplying = NO;
         return;
     }
 
     if (![session.preferredInput.UID isEqualToString:builtIn.UID]) {
+        error = nil;
         if (![session setPreferredInput:builtIn error:&error]) {
             NSLog(@"[UpperMic] setPreferredInput failed: %@", error);
             gUMApplying = NO;
@@ -71,7 +75,7 @@ static void UMApplyPreferredMic(NSString *reason) {
     if (![builtIn setPreferredDataSource:upper error:&error]) {
         NSLog(@"[UpperMic] setPreferredDataSource failed: %@", error);
     } else {
-        NSLog(@"[UpperMic] selected upper source: %@ (%@)", upper.dataSourceName, upper.location);
+        NSLog(@"[UpperMic] requested upper source %@ (%@) for %@", upper.dataSourceName, upper.location, reason);
     }
     gUMApplying = NO;
 }
@@ -101,5 +105,20 @@ static void UMApplyPreferredMic(NSString *reason) {
 %ctor {
     @autoreleasepool {
         NSLog(@"[UpperMic] functional routing tweak loaded");
+        dispatch_async(dispatch_get_main_queue(), ^{
+            NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+            [center addObserverForName:AVAudioSessionRouteChangeNotification
+                                object:nil
+                                 queue:[NSOperationQueue mainQueue]
+                            usingBlock:^(NSNotification *note) {
+                UMApplyPreferredMic(@"audio route changed");
+            }];
+            [center addObserverForName:UIApplicationDidBecomeActiveNotification
+                                object:nil
+                                 queue:[NSOperationQueue mainQueue]
+                            usingBlock:^(NSNotification *note) {
+                UMApplyPreferredMic(@"application became active");
+            }];
+        });
     }
 }
