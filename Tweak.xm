@@ -113,12 +113,6 @@ static void UMApplyPreferredMic(NSString *reason) {
                             usingBlock:^(NSNotification *note) {
                 UMApplyPreferredMic(@"audio route changed");
             }];
-            [center addObserverForName:UIApplicationDidBecomeActiveNotification
-                                object:nil
-                                 queue:[NSOperationQueue mainQueue]
-                            usingBlock:^(NSNotification *note) {
-                UMApplyPreferredMic(@"application became active");
-            }];
         });
     }
 }
