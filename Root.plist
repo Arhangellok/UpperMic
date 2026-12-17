@@ -13,6 +13,7 @@
       <key>cell</key><string>PSSwitchCell</string>
       <key>label</key><string>Включить UpperMic</string>
       <key>key</key><string>Enabled</string>
+      <key>defaults</key><string>com.arhangellok.uppermic</string>
       <key>default</key><true/>
     </dict>
     <dict>
@@ -23,6 +24,7 @@
       <key>cell</key><string>PSLinkListCell</string>
       <key>label</key><string>Микрофон</string>
       <key>key</key><string>PreferredMic</string>
+      <key>defaults</key><string>com.arhangellok.uppermic</string>
       <key>default</key><string>top</string>
       <key>titles</key><array><string>Верхний</string><string>Автоматически</string></array>
       <key>values</key><array><string>top</string><string>auto</string></array>
@@ -35,18 +37,21 @@
       <key>cell</key><string>PSSwitchCell</string>
       <key>label</key><string>Все приложения</string>
       <key>key</key><string>AllApps</string>
+      <key>defaults</key><string>com.arhangellok.uppermic</string>
       <key>default</key><true/>
     </dict>
     <dict>
       <key>cell</key><string>PSSwitchCell</string>
       <key>label</key><string>Телефонные звонки</string>
       <key>key</key><string>PhoneCalls</string>
+      <key>defaults</key><string>com.arhangellok.uppermic</string>
       <key>default</key><true/>
     </dict>
     <dict>
       <key>cell</key><string>PSSwitchCell</string>
       <key>label</key><string>Видеозапись</string>
       <key>key</key><string>VideoRecording</string>
+      <key>defaults</key><string>com.arhangellok.uppermic</string>
       <key>default</key><true/>
     </dict>
     <dict>
