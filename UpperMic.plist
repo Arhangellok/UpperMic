@@ -1,0 +1,13 @@
+{
+    Filter = {
+        Executables = (
+            "Camera",
+            "MobilePhone",
+            "MobileSMS",
+            "VoiceMemos",
+            "WhatsApp",
+            "Telegram",
+            "SpringBoard"
+        );
+    };
+}
