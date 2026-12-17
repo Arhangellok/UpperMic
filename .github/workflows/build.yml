@@ -7,13 +7,15 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout tweak
         uses: actions/checkout@v4
 
       - name: Install build tools
-        run: brew install ldid xz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang make perl git ldid fakeroot dpkg-dev xz-utils
 
       - name: Install Theos
         run: |
@@ -28,8 +30,7 @@ jobs:
           cp -R "$RUNNER_TEMP/sdks/iPhoneOS16.5.sdk" "$THEOS/sdks/"
 
       - name: Build package
-        run: |
-          make package FINALPACKAGE=1
+        run: make package FINALPACKAGE=1
 
       - name: Upload deb
         uses: actions/upload-artifact@v4
