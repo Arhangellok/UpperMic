@@ -1,0 +1,10 @@
+{
+  entry = {
+    bundle = UpperMicPrefs;
+    cell = PSLinkCell;
+    detail = UMPRootListController;
+    icon = "/Library/PreferenceBundles/UpperMicPrefs.bundle/icon.png";
+    isController = 1;
+    label = UpperMic;
+  };
+}
