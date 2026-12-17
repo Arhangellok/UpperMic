@@ -3,11 +3,13 @@
         Executables = (
             "Camera",
             "MobilePhone",
-            "MobileSMS",
             "VoiceMemos",
             "WhatsApp",
             "Telegram",
-            "SpringBoard"
+            "FaceTime",
+            "Instagram",
+            "TikTok",
+            "Snapchat"
         );
     };
 }
