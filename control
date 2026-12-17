@@ -1,9 +1,9 @@
 Package: com.arhangellok.uppermic
-Name: UpperMic Diagnostics
-Version: 0.1.0
+Name: UpperMic
+Version: 0.2.0
 Architecture: iphoneos-arm64
-Description: Diagnostic tweak that logs microphone input ports and data sources.
+Description: Microphone routing tweak with a Preferences settings pane.
 Maintainer: Arhangellok
 Author: Arhangellok
 Section: Tweaks
-Depends: mobilesubstrate
+Depends: mobilesubstrate, preferenceloader
