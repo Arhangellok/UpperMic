@@ -15,7 +15,14 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang make perl git ldid fakeroot dpkg-dev xz-utils
+          sudo apt-get install -y clang make perl git fakeroot dpkg-dev xz-utils libplist-dev libssl-dev pkg-config
+
+      - name: Build and install ldid
+        run: |
+          git clone --depth 1 https://github.com/ProcursusTeam/ldid.git "$RUNNER_TEMP/ldid"
+          make -C "$RUNNER_TEMP/ldid" -j2
+          sudo install -m 755 "$RUNNER_TEMP/ldid/ldid" /usr/local/bin/ldid
+          ldid -h
 
       - name: Install Theos
         run: |
